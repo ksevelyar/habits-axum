@@ -1,23 +1,16 @@
 {
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
-
-    rust-overlay.url = "github:oxalica/rust-overlay";
-    rust-overlay.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs = {
     nixpkgs,
-    rust-overlay,
     flake-utils,
     ...
   }:
     flake-utils.lib.eachDefaultSystem (
       system: let
-        overlays = [(import rust-overlay)];
-        pkgs = import nixpkgs {
-          inherit system overlays;
-        };
+        pkgs = import nixpkgs {inherit system;};
         cargoToml = pkgs.lib.importTOML ./Cargo.toml;
       in
         with pkgs; {
@@ -45,9 +38,10 @@
               postgres-language-server
               tokio-console
 
-              (rust-bin.stable.latest.default.override {
-                extensions = ["rust-src"];
-              })
+              cargo
+              rustc
+              rustfmt
+              clippy
 
               (writeShellScriptBin "ci" ''
                 set -euo pipefail
